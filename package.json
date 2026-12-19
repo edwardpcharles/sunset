@@ -2,7 +2,7 @@
   "name": "sunset-skills",
   "displayName": "Sunset",
   "publisher": "edwardpcharles",
-  "version": "0.4.21",
+  "version": "0.4.22",
   "private": true,
   "description": "Manage skills and workspace instructions in one version-controlled library.",
   "icon": "assets/icon.png",
@@ -135,7 +135,8 @@
   "scripts": {
     "test": "node --test --test-concurrency=1 test/workspace.test.js test/instructions.test.js test/browser.test.js test/extension.test.js",
     "build": "node scripts/build-extension.cjs",
-    "package": "npm run build && vsce package --target win32-x64 --allow-missing-repository --no-rewrite-relative-links --no-dependencies --out dist/sunset-skills-0.4.21.vsix",
+    "package": "node scripts/package.cjs",
+    "test:package": "node scripts/test-package.cjs",
     "smoke": "node scripts/smoke-extension.cjs",
     "check": "node --check extension/core.js && node --check extension/instructions.js && node --check extension/transaction.js && node --check extension/sync.js && node --check extension/extension.js && node --check extension/ui.js && node --check assets/browser.js",
     "test:extension": "node scripts/test-extension.cjs"

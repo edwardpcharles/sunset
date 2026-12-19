@@ -9,23 +9,53 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest, macos-latest]
+        include:
+          - os: windows-latest
+            target: win32-x64
+            arch: x64
+          - os: windows-11-arm
+            target: win32-arm64
+            arch: arm64
+          - os: ubuntu-latest
+            target: linux-x64
+            arch: x64
+          - os: ubuntu-24.04-arm
+            target: linux-arm64
+            arch: arm64
+          - os: macos-15-intel
+            target: darwin-x64
+            arch: x64
+          - os: macos-15
+            target: darwin-arm64
+            arch: arm64
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '24.12.0'
+          architecture: ${{ matrix.arch }}
           cache: npm
       - run: npm ci
       - run: npm run check
       - run: npm test
+        env:
+          TMP: ${{ runner.temp }}
+          TEMP: ${{ runner.temp }}
+          TMPDIR: ${{ runner.temp }}
       - run: npm run build
       - run: npm run smoke
-      - run: npm run package
-        if: runner.os == 'Windows'
+        env:
+          TMP: ${{ runner.temp }}
+          TEMP: ${{ runner.temp }}
+          TMPDIR: ${{ runner.temp }}
+      - run: npm run package -- ${{ matrix.target }}
+      - run: npm run test:package -- ${{ matrix.target }}
+        env:
+          TMP: ${{ runner.temp }}
+          TEMP: ${{ runner.temp }}
+          TMPDIR: ${{ runner.temp }}
       - uses: actions/upload-artifact@v4
-        if: runner.os == 'Windows'
         with:
-          name: sunset-skills-${{ matrix.os }}
+          name: sunset-skills-${{ matrix.target }}
           path: dist/sunset-skills-*.vsix

@@ -8,7 +8,7 @@ if (!fs.existsSync(path.join(gitDirectory, process.platform === 'win32' ? 'cmd' 
 }
 const gitOutput = path.resolve(__dirname, '..', 'dist', 'git');
 fs.rmSync(gitOutput, { recursive: true, force: true });
-fs.cpSync(gitDirectory, gitOutput, { recursive: true });
+fs.cpSync(gitDirectory, gitOutput, { recursive: true, verbatimSymlinks: true });
 
 const result = esbuild.buildSync({
   entryPoints: {
@@ -46,5 +46,5 @@ for (const input of Object.keys(result.metafile.inputs)) {
     directory = path.dirname(directory);
   }
 }
-const gitNotice = `Embedded Git\nSource: https://github.com/desktop/dugite-native\n\n${fs.readFileSync(path.join(gitDirectory, 'LICENSE.txt'), 'utf8')}`;
+const gitNotice = `Embedded Git\nSource: https://github.com/desktop/dugite-native\n\n${fs.readFileSync(path.join(__dirname, 'GIT-LICENSE.txt'), 'utf8')}`;
 fs.writeFileSync(path.resolve(__dirname, '..', 'dist', 'THIRD_PARTY_NOTICES.txt'), [...packages].sort(([a], [b]) => a.localeCompare(b)).map(([, text]) => text).concat(gitNotice).join('\n\n--------------------\n\n'));
