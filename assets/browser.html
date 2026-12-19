@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src {{csp}}; script-src 'nonce-{{nonce}}';">
+  <link rel="stylesheet" href="{{css}}">
+  <title>Sunset</title>
+</head>
+<body>
+  <div class="noticeArea"><div id="notice" role="status" aria-live="polite"></div><button id="dismissError" type="button" aria-label="Dismiss error" hidden>Dismiss</button></div>
+  <section class="toolbar" aria-label="Workspace and installation target">
+    <label for="workspace">Workspace</label><select id="workspace"></select>
+    <label for="target">Agent</label><select id="target"></select>
+    <p id="destination" class="muted"></p>
+    <div class="sectionHeading"><h2>Library</h2><button id="settingsToggle" class="iconButton" title="Library settings" aria-label="Library settings" aria-controls="settings" aria-expanded="false">&#9881;</button></div>
+    <p id="libraryName" class="muted"></p>
+  </section>
+  <section id="welcome" hidden><h2>Your library lives here</h2><p>Connect a library for your skills and workspace instructions.</p><button data-action="setup">Connect library</button></section>
+  <main id="browser" hidden>
+    <label class="sr-only" for="search">Search library</label><input id="search" type="search" placeholder="Search your library">
+    <nav aria-label="Library lists"><button id="libraryTab" aria-pressed="true">Library</button><button id="installedTab" aria-pressed="false">Installed</button></nav>
+    <p id="count" class="muted"></p>
+    <div id="skillList" role="region" aria-label="Library and installed items" tabindex="0">
+      <details id="skillsSection" open><summary>Skills</summary><div id="skills"></div></details>
+      <details id="instructionsSection" open><summary>Workspace instructions</summary><div id="workspaceInstructions"></div></details>
+      <section id="detail" hidden aria-label="Library item details"><div class="detailHeading"><h2 id="detailName"></h2><button id="closeDetail" aria-label="Close details">Close</button></div><p id="origin" class="muted"></p><h3>Files</h3><div id="files"></div><h3>Instructions</h3><pre id="instructions"></pre></section>
+    </div>
+  </main>
+  <section id="settings" hidden aria-labelledby="settingsHeading">
+    <div class="detailHeading"><h2 id="settingsHeading">Library settings</h2><button id="closeSettings" aria-label="Back to library"><span aria-hidden="true">&#8592;</span> Back</button></div>
+    <p id="libraryPath" class="muted"></p>
+    <h3>Repository</h3>
+    <div class="libraryTools"><button data-action="setup" id="openLibrary">Open library folder</button><button data-action="changeRepository" id="changeRepository">Change repository...</button><button data-action="disconnect" id="disconnectLibrary">Disconnect library</button><button data-action="sync" id="syncLibrary">Sync library</button><button data-action="connect" id="connectRemote">Connect Git remote...</button><button data-action="migrate" id="upgradeLibrary">Migrate older library...</button><button data-action="recover" id="recoverChange">Recover interrupted change...</button><button data-action="refresh">Refresh local files</button></div>
+    <p class="muted">Sync library commits and pushes all library changes.</p>
+    <div id="libraryEdits">
+      <details open><summary>Skills</summary>
+      <h3>Add library skill</h3>
+      <div class="tools"><button id="showUrlImport" aria-expanded="false" aria-controls="remoteImport">From Git URL...</button><button data-action="import" data-id="folder">From local folder...</button></div>
+      <div id="remoteImport" hidden>
+      <form id="urlImport">
+        <label for="sourceUrl">Repository or SKILL.md URL</label><input id="sourceUrl" type="text" placeholder="Paste a repository or SKILL.md URL" required autocomplete="off">
+        <label for="sourceRef">Branch or tag (optional)</label><input id="sourceRef" type="text" placeholder="Default branch" autocomplete="off">
+        <button type="submit" class="primary">Discover skills</button>
+      </form>
+      <section id="discovery" hidden aria-label="Discovered skills"><h3>Choose skills to add</h3><p class="muted">Complete folders will be copied, including scripts and resources. Choose one folder per name. Existing names cannot be added twice.</p><div id="discoveredSkills"></div>
+        <div id="sharedHelpers" hidden><h3>Optional shared helpers</h3><p class="muted">Copy selected repository-level folders into _shared/ in each chosen skill. Explicit instruction links are repointed; shell commands and runtime paths still require review. No scripts run.</p><div id="discoveredHelpers"></div></div>
+        <button id="importSelected" class="primary">Add selected to library</button><button id="cancelDiscovery">Cancel selection</button>
+      </section>
+      <div class="noticeArea"><p id="importFeedback" role="status" aria-live="polite"></p><button id="dismissImportFeedback" type="button" aria-label="Dismiss import message" hidden>Dismiss</button></div>
+      </div>
+      <h3>Manage library skills</h3>
+      <div class="tools"><button id="editSkill" data-action="edit">Edit skill folder...</button><button id="updateSkill" data-action="update">Update from author...</button><button id="deleteSkill" data-action="remove">Delete library skill...</button></div>
+      </details>
+      <details open><summary>Workspace instructions</summary><div class="tools"><button data-action="addInstruction">Add instruction file...</button></div></details>
+    </div>
+  </section>
+  <script nonce="{{nonce}}" src="{{js}}"></script>
+</body>
+</html>

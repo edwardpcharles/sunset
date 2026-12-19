@@ -1,0 +1,8 @@
+node_modules/
+dist/
+coverage/
+*.tmp
+.agent-memory/
+.vscode/
+.github/skills/
+Plan.md

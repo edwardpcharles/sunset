@@ -1,0 +1,17 @@
+**
+!package.json
+!package-lock.json
+!README.md
+!LICENSE
+!assets/icon.png
+!assets/sidebar.svg
+!assets/browser.html
+!assets/browser.css
+!assets/browser.js
+!extension/welcome.md
+!extension/*.js
+!src/files.js
+!scripts/build-extension.cjs
+!dist/extension.cjs
+!dist/THIRD_PARTY_NOTICES.txt
+!dist/git/**
