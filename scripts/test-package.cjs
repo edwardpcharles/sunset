@@ -11,7 +11,8 @@ if (target !== `${process.platform}-${process.arch}`) throw new Error('Test the 
 const archive = path.resolve('dist', `${name}-${version}-${target}.vsix`);
 const root = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'sunset-package-'));
 try {
-  execFileSync('tar', ['-xf', archive, '-C', root], { stdio: 'inherit' });
+  if (process.platform === 'linux') execFileSync('unzip', ['-q', archive, '-d', root], { stdio: 'inherit' });
+  else execFileSync('tar', ['-xf', archive, '-C', root], { stdio: 'inherit' });
   const manifest = fs.readFileSync(path.join(root, 'extension.vsixmanifest'), 'utf8');
   assert.ok(manifest.includes(`TargetPlatform="${target}"`), 'VSIX target must match its native Git');
   const directory = path.join(root, 'extension', 'dist', 'git');
@@ -31,6 +32,10 @@ try {
   run('init', '--initial-branch=main', work);
   run('-C', work, 'config', 'user.name', 'Sunset test');
   run('-C', work, 'config', 'user.email', 'sunset@example.invalid');
+  if (process.platform !== 'win32') {
+    const alias = path.join(directory, 'libexec', 'git-core', 'git-rev-parse');
+    assert.ok(execFileSync(alias, ['--git-dir'], { cwd: work, env, encoding: 'utf8' }).trim());
+  }
   fs.writeFileSync(path.join(work, 'test.txt'), 'packaged Git works\n');
   run('-C', work, 'add', 'test.txt');
   run('-C', work, 'commit', '-m', 'Test');

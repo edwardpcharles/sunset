@@ -1,14 +1,32 @@
 const esbuild = require('esbuild');
 const fs = require('node:fs');
 const path = require('node:path');
+const { execFileSync } = require('node:child_process');
 
 const gitDirectory = path.resolve(__dirname, '..', 'node_modules', 'dugite', 'git');
 if (!fs.existsSync(path.join(gitDirectory, process.platform === 'win32' ? 'cmd' : 'bin', process.platform === 'win32' ? 'git.exe' : 'git'))) {
   throw new Error('Embedded Git is missing. Restore dependencies with npm ci before building.');
 }
 const gitOutput = path.resolve(__dirname, '..', 'dist', 'git');
+const aliases = new Map();
+if (process.platform !== 'win32') {
+  // VSIX expands symlinks into full files, so keep Git's builtin aliases small.
+  const core = path.join(gitDirectory, 'libexec', 'git-core');
+  const builtins = new Set(execFileSync(path.join(gitDirectory, 'bin', 'git'), ['--list-cmds=builtins'], { encoding: 'utf8' }).trim().split('\n'));
+  for (const entry of fs.readdirSync(core, { withFileTypes: true })) {
+    const command = entry.name.startsWith('git-') ? entry.name.slice(4) : '';
+    const source = path.join(core, entry.name);
+    if (entry.isSymbolicLink() && fs.readlinkSync(source) === 'git' && /^[a-z0-9-]+$/.test(command) && builtins.has(command)) {
+      aliases.set(source, command);
+    }
+  }
+}
 fs.rmSync(gitOutput, { recursive: true, force: true });
-fs.cpSync(gitDirectory, gitOutput, { recursive: true, verbatimSymlinks: true });
+fs.cpSync(gitDirectory, gitOutput, { recursive: true, verbatimSymlinks: true, filter: source => !aliases.has(source) });
+for (const [source, command] of aliases) {
+  const destination = path.join(gitOutput, path.relative(gitDirectory, source));
+  fs.writeFileSync(destination, `#!/bin/sh\nexec "$(dirname "$0")/git" ${command} "$@"\n`, { mode: 0o755 });
+}
 
 const result = esbuild.buildSync({
   entryPoints: {
